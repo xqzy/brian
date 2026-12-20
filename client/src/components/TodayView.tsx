@@ -5,6 +5,7 @@ import { t } from '../i18n/translations';
 import { addDaysLocal, getLocalToday } from '../utils/dateHelpers';
 import { GroupIcon } from './IconBadge';
 import { TaskCard } from './TaskCard';
+import { WeeklyQuoteCard } from './WeeklyQuoteCard';
 
 interface TodayViewProps {
   tasks: Task[];
@@ -13,6 +14,7 @@ interface TodayViewProps {
   activeMember: Member;
   vacationMode: boolean;
   lang: Language;
+  onOpenCalendar: () => void;
   onComplete: (task: Task, memberId: number) => void;
   onSkip: (task: Task) => void;
   onSnooze: (task: Task, date: string) => void;
@@ -28,6 +30,7 @@ export function TodayView({
   activeMember,
   vacationMode,
   lang,
+  onOpenCalendar,
   onComplete,
   onSkip,
   onSnooze,
@@ -116,6 +119,9 @@ export function TodayView({
 
   return (
     <div className="space-y-5">
+      {/* Weekly anthroposophic quote & festival notice */}
+      <WeeklyQuoteCard lang={lang} onOpenCalendar={onOpenCalendar} />
+
       {/* Horizontal group filter pills */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
         <button

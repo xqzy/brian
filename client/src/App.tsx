@@ -230,6 +230,7 @@ export function App() {
             activeMember={activeMember}
             vacationMode={settings.vacation_mode}
             lang={lang}
+            onOpenCalendar={() => setActiveTab('calendar')}
             onComplete={handleComplete}
             onSkip={handleSkip}
             onSnooze={handleSnooze}

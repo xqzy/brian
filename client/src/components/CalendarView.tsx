@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import type { Group, Language, Member, Task } from '../../../shared/types';
+import { getFestivalsForMonth, type AnthroposophicFestival } from '../../../shared/festivals';
 import { api, type CalendarEvent } from '../api/client';
 import { t } from '../i18n/translations';
-import { formatLongDate, getLocalToday } from '../utils/dateHelpers';
+import { formatLongDate, formatShortDate, getLocalToday } from '../utils/dateHelpers';
 import { TaskCard } from './TaskCard';
 
 interface CalendarViewProps {
@@ -47,6 +48,18 @@ export function CalendarView({
   const [events, setEvents] = useState<CalendarEvent[]>([]);
 
   const groupMap = useMemo(() => new Map(groups.map((g) => [g.id, g])), [groups]);
+
+  const monthFestivals = useMemo(() => getFestivalsForMonth(year, month), [year, month]);
+
+  const festivalsByDate = useMemo(() => {
+    const map = new Map<string, AnthroposophicFestival[]>();
+    for (const f of monthFestivals) {
+      const list = map.get(f.date) ?? [];
+      list.push(f);
+      map.set(f.date, list);
+    }
+    return map;
+  }, [monthFestivals]);
 
   const { startStr, endStr, days } = useMemo(() => {
     const daysCount = new Date(year, month, 0).getDate();
@@ -100,6 +113,7 @@ export function CalendarView({
   };
 
   const selectedEvents = eventsByDate.get(selectedDate) ?? [];
+  const selectedFestivals = festivalsByDate.get(selectedDate) ?? [];
 
   return (
     <div className="space-y-4">
@@ -168,14 +182,17 @@ export function CalendarView({
           {days.map((cell, idx) => {
             if (!cell) return <div key={`empty-${idx}`} />;
             const cellEvents = eventsByDate.get(cell.date) ?? [];
+            const cellFestivals = festivalsByDate.get(cell.date) ?? [];
             const isSelected = cell.date === selectedDate;
             const isToday = cell.date === today;
+            const hasMajorFestival = cellFestivals.some((f) => f.isMajor);
 
             return (
               <button
                 key={cell.date}
                 onClick={() => setSelectedDate(cell.date)}
-                className="flex flex-col items-center justify-start py-1.5 px-1 rounded-2xl min-h-[48px] transition cursor-pointer border"
+                title={cellFestivals.map((f) => f.name[lang]).join(', ') || undefined}
+                className="relative flex flex-col items-center justify-start py-1.5 px-1 rounded-2xl min-h-[52px] transition cursor-pointer border"
                 style={
                   isSelected
                     ? {
@@ -189,14 +206,33 @@ export function CalendarView({
                           borderColor: 'var(--accent)',
                           color: 'var(--ink)',
                         }
-                      : {
-                          background: 'transparent',
-                          borderColor: 'transparent',
-                          color: 'var(--ink)',
-                        }
+                      : cellFestivals.length > 0
+                        ? {
+                            background: hasMajorFestival
+                              ? 'var(--notice-bg)'
+                              : 'var(--surface-soft)',
+                            borderColor: hasMajorFestival
+                              ? 'var(--notice-border)'
+                              : 'var(--border-soft)',
+                            color: 'var(--ink)',
+                          }
+                        : {
+                            background: 'transparent',
+                            borderColor: 'transparent',
+                            color: 'var(--ink)',
+                          }
                 }
               >
-                <span className="text-xs font-semibold">{cell.dayNum}</span>
+                <span className="text-xs font-semibold leading-none">{cell.dayNum}</span>
+
+                {/* Festival emoji marker */}
+                {cellFestivals.length > 0 && (
+                  <span className="text-[11px] leading-none mt-1">
+                    {cellFestivals[0].emoji}
+                  </span>
+                )}
+
+                {/* Task dots */}
                 {cellEvents.length > 0 && (
                   <div className="flex items-center justify-center gap-0.5 mt-1 flex-wrap max-w-[28px]">
                     {cellEvents.slice(0, 4).map((ev, i) => {
@@ -221,18 +257,108 @@ export function CalendarView({
             );
           })}
         </div>
+
+        {/* Festivals this month strip */}
+        {monthFestivals.length > 0 && (
+          <div
+            className="mt-4 pt-3 border-t space-y-2"
+            style={{ borderColor: 'var(--border-soft)' }}
+          >
+            <p
+              className="text-[11px] uppercase tracking-[0.14em] font-semibold inline-flex items-center gap-1.5"
+              style={{ color: 'var(--accent)' }}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{dict.festivalsThisMonth}</span>
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {monthFestivals.map((fest) => {
+                const active = selectedDate === fest.date;
+                return (
+                  <button
+                    key={fest.id}
+                    type="button"
+                    onClick={() => setSelectedDate(fest.date)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border transition cursor-pointer"
+                    style={
+                      active
+                        ? {
+                            background: 'var(--accent)',
+                            color: 'var(--accent-contrast)',
+                            borderColor: 'var(--accent)',
+                          }
+                        : fest.isMajor
+                          ? {
+                              background: 'var(--notice-bg)',
+                              color: 'var(--notice-text)',
+                              borderColor: 'var(--notice-border)',
+                            }
+                          : {
+                              background: 'var(--surface-soft)',
+                              color: 'var(--ink)',
+                              borderColor: 'var(--border-soft)',
+                            }
+                    }
+                  >
+                    <span>{fest.emoji}</span>
+                    <span className="font-semibold">{fest.name[lang]}</span>
+                    <span className="opacity-75 text-[11px]">
+                      {formatShortDate(fest.date, lang)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Selected Day Tasks */}
+      {/* Selected Day Festivals & Tasks */}
       <div className="space-y-2.5">
         <h3 className="font-serif-organic text-xl font-semibold px-1 capitalize">
           {formatLongDate(selectedDate, lang)}
         </h3>
 
-        {selectedEvents.length === 0 ? (
-          <div className="lazure-card p-5 text-center text-sm" style={{ color: 'var(--ink-muted)' }}>
-            {dict.nothingPlannedDay}
+        {selectedFestivals.map((fest) => (
+          <div
+            key={fest.id}
+            className="lazure-card p-4 flex items-start gap-3"
+            style={{
+              background: fest.isMajor ? 'var(--notice-bg)' : 'var(--surface)',
+              borderColor: fest.isMajor ? 'var(--notice-border)' : 'var(--border-soft)',
+            }}
+          >
+            <span className="text-2xl leading-none mt-0.5 shrink-0">{fest.emoji}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h4 className="font-serif-organic text-xl font-semibold leading-tight">
+                  {fest.name[lang]}
+                </h4>
+                {fest.isMajor && (
+                  <span
+                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                    style={{
+                      background: 'var(--accent)',
+                      color: 'var(--accent-contrast)',
+                    }}
+                  >
+                    {dict.greatFestivalBadge}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
+                {fest.meaning[lang]}
+              </p>
+            </div>
           </div>
+        ))}
+
+        {selectedEvents.length === 0 ? (
+          selectedFestivals.length === 0 && (
+            <div className="lazure-card p-5 text-center text-sm" style={{ color: 'var(--ink-muted)' }}>
+              {dict.nothingPlannedDay}
+            </div>
+          )
         ) : (
           selectedEvents.map((ev) => (
             <TaskCard

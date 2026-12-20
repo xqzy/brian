@@ -15,6 +15,8 @@
 - **Vacation Mode:** Pause reminders while away and gently shift due dates forward when you return home.
 - **Bilingual (EN / NL):** Instant toggle between English and Dutch.
 - **Automatic Seasonal Theme:** Colors and bespoke Steiner-inspired watercolor artwork automatically shift with the seasons.
+- **Weekly Anthroposophic Reflections:** 53 authentic quotes from Rudolf Steiner and anthroposophic authorities (1 fresh quote each week, never repeating within a calendar year), in both English and Dutch.
+- **Steiner / Waldorf Festivals (*Jaarfeesten*):** All 23 fixed and movable annual festivals (Easter, Ascension, Whitsun, St. John's, Michaelmas, Martinmas, Advent Sundays, Christmas & Twelve Holy Nights, Epiphany, Candlemas, etc.) highlighted directly in the Calendar view.
 - **Mobile-first & PWA-ready:** Installable onto your iPhone or Android home screen over Wi-Fi.
 
 ---
