@@ -1,0 +1,14 @@
+# Synology DS920+ Container Manager deployment
+# Access Brian only from inside your home network at http://<your-synology-ip>:3000
+services:
+  brian:
+    image: ghcr.io/xqzy/brian:latest
+    container_name: brian
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - TZ=Europe/Amsterdam
+      - DB_PATH=/data/brian.db
+    volumes:
+      - /volume1/docker/brian/data:/data

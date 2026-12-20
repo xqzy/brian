@@ -1,0 +1,16 @@
+# Local Mac test container (builds natively for Apple Silicon arm64 or Intel amd64)
+# Run with: docker compose -f docker-compose.local.yml up --build
+# Then open: http://localhost:3000
+services:
+  brian-local:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: brian-local-test
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - TZ=Europe/Amsterdam
+      - DB_PATH=/data/brian.db
+    volumes:
+      - ./data-local:/data
