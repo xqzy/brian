@@ -133,6 +133,8 @@ export const TRANSLATIONS = {
     waitingCount: '{n} waiting',
     calmStatus: 'In rhythm',
     ungrouped: 'General',
+    changeRoomColor: 'Change room color',
+    customColor: 'Custom color',
     // Calendar view
     calendarTitle: 'Rhythm Calendar',
     calendarSubtitle: 'Planned tasks & anthroposophic festivals across the month.',
@@ -293,6 +295,8 @@ export const TRANSLATIONS = {
     waitingCount: '{n} wachtend',
     calmStatus: 'In ritme',
     ungrouped: 'Algemeen',
+    changeRoomColor: 'Kleur aanpassen',
+    customColor: 'Eigen kleur',
     calendarTitle: 'Ritmekalender',
     calendarSubtitle: 'Geplande taken en antroposofische jaarfeesten door de maand heen.',
     nothingPlannedDay: 'Geen taken gepland op deze dag.',

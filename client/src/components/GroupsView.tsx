@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, Plus } from 'lucide-react';
+import { ArrowLeft, Palette, Plus } from 'lucide-react';
 import type { Group, Language, Member, Task } from '../../../shared/types';
 import { fmt, t } from '../i18n/translations';
 import { getLocalToday } from '../utils/dateHelpers';
-import { GroupIcon } from './IconBadge';
+import { GroupIcon, ORGANIC_COLORS } from './IconBadge';
 import { TaskCard } from './TaskCard';
 
 interface GroupsViewProps {
@@ -20,6 +20,7 @@ interface GroupsViewProps {
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
   onAddInGroup: (groupId: number | null) => void;
+  onUpdateGroupColor: (group: Group, color: string) => Promise<void>;
 }
 
 export function GroupsView({
@@ -36,10 +37,12 @@ export function GroupsView({
   onEdit,
   onDelete,
   onAddInGroup,
+  onUpdateGroupColor,
 }: GroupsViewProps) {
   const dict = t(lang);
   const today = getLocalToday();
   const [openGroupId, setOpenGroupId] = useState<number | 'ungrouped' | null>(null);
+  const [colorPickerOpen, setColorPickerOpen] = useState(false);
 
   const tasksByGroup = useMemo(() => {
     const map = new Map<number | 'ungrouped', Task[]>();
@@ -61,7 +64,10 @@ export function GroupsView({
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
           <button
-            onClick={() => setOpenGroupId(null)}
+            onClick={() => {
+              setOpenGroupId(null);
+              setColorPickerOpen(false);
+            }}
             className="inline-flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded-full border cursor-pointer"
             style={{
               background: 'var(--surface)',
@@ -83,7 +89,7 @@ export function GroupsView({
         </div>
 
         <div
-          className="lazure-card p-4 flex items-center gap-3"
+          className="lazure-card p-4 space-y-3"
           style={
             group
               ? {
@@ -93,24 +99,85 @@ export function GroupsView({
               : undefined
           }
         >
-          <div
-            className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs"
-            style={{
-              background: `${group?.color || '#7A9678'}33`,
-              color: group?.color || '#7A9678',
-              border: `1px solid ${group?.color || '#7A9678'}55`,
-            }}
-          >
-            <GroupIcon name={group?.icon || 'home'} className="w-5 h-5" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div
+                className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs shrink-0"
+                style={{
+                  background: `${group?.color || '#7A9678'}33`,
+                  color: group?.color || '#7A9678',
+                  border: `1px solid ${group?.color || '#7A9678'}55`,
+                }}
+              >
+                <GroupIcon name={group?.icon || 'home'} className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-serif-organic text-2xl font-semibold truncate">
+                  {group ? group.name : dict.ungrouped}
+                </h2>
+                <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                  {fmt(dict.tasksCount, { n: items.length })}
+                </p>
+              </div>
+            </div>
+
+            {group && (
+              <button
+                type="button"
+                onClick={() => setColorPickerOpen((v) => !v)}
+                title={dict.changeRoomColor}
+                aria-label={dict.changeRoomColor}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer shrink-0 hover:opacity-85"
+                style={{
+                  background: 'var(--surface)',
+                  borderColor: `${group.color}66`,
+                  color: 'var(--ink)',
+                }}
+              >
+                <Palette className="w-3.5 h-3.5" style={{ color: group.color }} />
+                <span className="hidden sm:inline">{dict.changeRoomColor}</span>
+              </button>
+            )}
           </div>
-          <div>
-            <h2 className="font-serif-organic text-2xl font-semibold">
-              {group ? group.name : dict.ungrouped}
-            </h2>
-            <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-              {fmt(dict.tasksCount, { n: items.length })}
-            </p>
-          </div>
+
+          {group && colorPickerOpen && (
+            <div
+              className="pt-3 border-t flex flex-wrap items-center gap-2"
+              style={{ borderColor: `${group.color}44` }}
+            >
+              {ORGANIC_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => onUpdateGroupColor(group, c)}
+                  aria-label={c}
+                  className="w-7 h-7 rounded-full cursor-pointer transition-transform hover:scale-110"
+                  style={{
+                    backgroundColor: c,
+                    outline: group.color.toLowerCase() === c.toLowerCase() ? '2.5px solid var(--ink)' : 'none',
+                    outlineOffset: '2px',
+                  }}
+                />
+              ))}
+
+              <label
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer"
+                style={{
+                  background: 'var(--surface)',
+                  borderColor: 'var(--border-soft)',
+                  color: 'var(--ink-muted)',
+                }}
+              >
+                <input
+                  type="color"
+                  value={group.color}
+                  onChange={(e) => onUpdateGroupColor(group, e.target.value)}
+                  className="w-4 h-4 rounded-full border-0 p-0 bg-transparent cursor-pointer"
+                />
+                <span>{dict.customColor}</span>
+              </label>
+            </div>
+          )}
         </div>
 
         <div className="space-y-2.5">

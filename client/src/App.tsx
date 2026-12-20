@@ -255,6 +255,10 @@ export function App() {
             onEdit={openEditTask}
             onDelete={handleDeleteTask}
             onAddInGroup={(gid) => openNewTask(gid)}
+            onUpdateGroupColor={async (group, color) => {
+              await api.updateGroup(group.id, { name: group.name, icon: group.icon, color });
+              await loadAll();
+            }}
           />
         )}
 

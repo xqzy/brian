@@ -281,7 +281,7 @@ export function SettingsView({
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {ORGANIC_COLORS.map((c) => (
               <button
                 key={c}
@@ -296,6 +296,22 @@ export function SettingsView({
                 }}
               />
             ))}
+            <label
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border cursor-pointer"
+              style={{
+                background: 'var(--surface)',
+                borderColor: 'var(--border-soft)',
+                color: 'var(--ink-muted)',
+              }}
+            >
+              <input
+                type="color"
+                value={newGroupColor}
+                onChange={(e) => setNewGroupColor(e.target.value)}
+                className="w-4 h-4 border-0 p-0 bg-transparent cursor-pointer"
+              />
+              <span>{dict.customColor}</span>
+            </label>
           </div>
         </form>
       </section>
@@ -444,20 +460,34 @@ function GroupEditorRow({
         </button>
       </div>
 
-      <div className="flex items-center gap-1.5 pl-1">
+      <div className="flex flex-wrap items-center gap-1.5 pl-1">
         {ORGANIC_COLORS.map((c) => (
           <button
             key={c}
             type="button"
-            onClick={() => setColor(c)}
-            className="w-5 h-5 rounded-full cursor-pointer transition-transform"
+            onClick={() => {
+              setColor(c);
+              onSave({ name, icon: group.icon, color: c });
+            }}
+            className="w-5 h-5 rounded-full cursor-pointer transition-transform hover:scale-110"
             style={{
               backgroundColor: c,
-              outline: color === c ? '2px solid var(--ink)' : 'none',
+              outline: color.toLowerCase() === c.toLowerCase() ? '2px solid var(--ink)' : 'none',
               outlineOffset: '1.5px',
             }}
           />
         ))}
+        <input
+          type="color"
+          value={color}
+          title="Custom color"
+          onChange={(e) => {
+            const next = e.target.value;
+            setColor(next);
+            onSave({ name, icon: group.icon, color: next });
+          }}
+          className="w-6 h-6 rounded-full border-0 p-0 bg-transparent cursor-pointer"
+        />
       </div>
     </div>
   );
