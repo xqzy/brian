@@ -406,41 +406,59 @@ function GroupEditorRow({
 
   return (
     <div
-      className="px-3 py-2 rounded-2xl border flex items-center gap-2"
+      className="p-3 rounded-2xl border space-y-2"
       style={{ background: 'var(--surface-soft)', borderColor: 'var(--border-soft)' }}
     >
-      <div
-        className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-        style={{ background: `${color}28`, color }}
-      >
-        <GroupIcon name={group.icon} className="w-4 h-4" />
+      <div className="flex items-center gap-2">
+        <div
+          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+          style={{ background: `${color}28`, color }}
+        >
+          <GroupIcon name={group.icon} className="w-4 h-4" />
+        </div>
+
+        <input
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="flex-1 px-2.5 py-1 rounded-xl border text-sm min-w-0"
+          style={{ background: 'var(--surface)', borderColor: 'var(--border-soft)' }}
+        />
+
+        {dirty && (
+          <button
+            onClick={() => onSave({ name, icon: group.icon, color })}
+            className="px-3 py-1 rounded-xl text-xs font-semibold cursor-pointer"
+            style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
+          >
+            {saveLabel}
+          </button>
+        )}
+
+        <button
+          onClick={onDelete}
+          className="p-1.5 rounded-full hover:bg-black/5 cursor-pointer shrink-0"
+          style={{ color: '#A3483B' }}
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
       </div>
 
-      <input
-        type="text"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        className="flex-1 px-2.5 py-1 rounded-xl border text-sm min-w-0"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border-soft)' }}
-      />
-
-      {dirty && (
-        <button
-          onClick={() => onSave({ name, icon: group.icon, color })}
-          className="px-3 py-1 rounded-xl text-xs font-semibold cursor-pointer"
-          style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
-        >
-          {saveLabel}
-        </button>
-      )}
-
-      <button
-        onClick={onDelete}
-        className="p-1.5 rounded-full hover:bg-black/5 cursor-pointer shrink-0"
-        style={{ color: '#A3483B' }}
-      >
-        <Trash2 className="w-4 h-4" />
-      </button>
+      <div className="flex items-center gap-1.5 pl-1">
+        {ORGANIC_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => setColor(c)}
+            className="w-5 h-5 rounded-full cursor-pointer transition-transform"
+            style={{
+              backgroundColor: c,
+              outline: color === c ? '2px solid var(--ink)' : 'none',
+              outlineOffset: '1.5px',
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

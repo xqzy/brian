@@ -26,6 +26,7 @@ import { GroupIcon } from './IconBadge';
 interface TaskCardProps {
   task: Task;
   group?: Group;
+  roomTintColor?: string;
   members: Member[];
   activeMember: Member;
   vacationMode: boolean;
@@ -41,6 +42,7 @@ interface TaskCardProps {
 export function TaskCard({
   task,
   group,
+  roomTintColor,
   members,
   activeMember,
   vacationMode,
@@ -68,12 +70,21 @@ export function TaskCard({
 
   const lastDoneDateStr = task.last_completed_at ? task.last_completed_at.slice(0, 10) : null;
 
+  const cardAccent = roomTintColor || 'var(--accent)';
+
   return (
     <div
       className="lazure-card p-4 transition-all relative"
-      style={{
-        borderColor: !vacationMode && badge.isWaiting ? 'var(--notice-border)' : 'var(--border-soft)',
-      }}
+      style={
+        roomTintColor
+          ? {
+              background: `linear-gradient(145deg, color-mix(in srgb, ${roomTintColor} 20%, var(--surface)) 0%, color-mix(in srgb, ${roomTintColor} 10%, var(--surface)) 100%)`,
+              borderColor: !vacationMode && badge.isWaiting ? 'var(--notice-border)' : `${roomTintColor}59`,
+            }
+          : {
+              borderColor: !vacationMode && badge.isWaiting ? 'var(--notice-border)' : 'var(--border-soft)',
+            }
+      }
     >
       <div className="flex items-start gap-3">
         {/* Organic 1-tap completion button */}
@@ -81,11 +92,19 @@ export function TaskCard({
           onClick={() => onComplete(task, activeMember.id)}
           title={fmt(dict.doneBy, { name: activeMember.name })}
           className="mt-0.5 w-10 h-10 shrink-0 rounded-full border-2 flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer group"
-          style={{
-            borderColor: 'var(--accent)',
-            background: 'var(--accent-soft)',
-            color: 'var(--accent)',
-          }}
+          style={
+            roomTintColor
+              ? {
+                  borderColor: roomTintColor,
+                  background: `${roomTintColor}22`,
+                  color: roomTintColor,
+                }
+              : {
+                  borderColor: cardAccent,
+                  background: 'var(--accent-soft)',
+                  color: cardAccent,
+                }
+          }
         >
           <Check className="w-5 h-5 transition-transform group-hover:scale-110" strokeWidth={2.3} />
         </button>

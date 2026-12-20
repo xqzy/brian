@@ -82,12 +82,23 @@ export function GroupsView({
           </button>
         </div>
 
-        <div className="flex items-center gap-3 px-1">
+        <div
+          className="lazure-card p-4 flex items-center gap-3"
+          style={
+            group
+              ? {
+                  background: `linear-gradient(145deg, color-mix(in srgb, ${group.color} 26%, var(--surface)) 0%, color-mix(in srgb, ${group.color} 12%, var(--surface)) 100%)`,
+                  borderColor: `${group.color}66`,
+                }
+              : undefined
+          }
+        >
           <div
-            className="w-11 h-11 rounded-2xl flex items-center justify-center"
+            className="w-11 h-11 rounded-2xl flex items-center justify-center shadow-xs"
             style={{
-              background: `${group?.color || '#7A9678'}26`,
+              background: `${group?.color || '#7A9678'}33`,
               color: group?.color || '#7A9678',
+              border: `1px solid ${group?.color || '#7A9678'}55`,
             }}
           >
             <GroupIcon name={group?.icon || 'home'} className="w-5 h-5" />
@@ -108,6 +119,7 @@ export function GroupsView({
               key={task.id}
               task={task}
               group={group}
+              roomTintColor={group?.color}
               members={members}
               activeMember={activeMember}
               vacationMode={vacationMode}
@@ -150,13 +162,18 @@ export function GroupsView({
               key={g.id}
               onClick={() => setOpenGroupId(g.id)}
               className="lazure-card p-4 text-left transition-all hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer flex flex-col justify-between min-h-[132px]"
+              style={{
+                background: `linear-gradient(145deg, color-mix(in srgb, ${g.color} 24%, var(--surface)) 0%, color-mix(in srgb, ${g.color} 11%, var(--surface)) 100%)`,
+                borderColor: `${g.color}66`,
+              }}
             >
               <div className="flex items-start justify-between gap-2">
                 <div
                   className="w-10 h-10 rounded-2xl flex items-center justify-center"
                   style={{
-                    background: `${g.color}26`,
+                    background: `${g.color}33`,
                     color: g.color,
+                    border: `1px solid ${g.color}55`,
                   }}
                 >
                   <GroupIcon name={g.icon} className="w-5 h-5" />
@@ -176,8 +193,8 @@ export function GroupsView({
                   <span
                     className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
                     style={{
-                      background: 'var(--accent-soft)',
-                      color: 'var(--accent)',
+                      background: `${g.color}26`,
+                      color: 'var(--ink)',
                     }}
                   >
                     {dict.calmStatus}
@@ -196,7 +213,7 @@ export function GroupsView({
                 {/* Gentle freshness rhythm bar */}
                 <div
                   className="mt-2.5 h-1.5 w-full rounded-full overflow-hidden"
-                  style={{ background: 'var(--surface-soft)' }}
+                  style={{ background: 'rgba(255, 255, 255, 0.55)' }}
                 >
                   <div
                     className="h-full rounded-full transition-all duration-500"
